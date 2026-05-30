@@ -1,0 +1,2 @@
+# zero runtime dependencies for core functionality
+# optional: flask for enhanced serve mode
