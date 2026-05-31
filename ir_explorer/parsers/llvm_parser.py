@@ -163,10 +163,13 @@ def parse_llvm(text: str) -> Dict[str, Any]:
                     _add_edge(cfgs[current_func], current_block, br_unc.group(1))
 
                 # switch i32 %val, label %default [ ... ]
+                # Note: only handles single-line switch syntax; multi-line switch bodies
+                # (where case targets span additional lines) are not captured by this
+                # line-by-line parser and would require block-level parsing.
                 sw_m = re.match(r"switch\s+\S+\s+\S+\s*,\s*label\s+%([\w\$\d]+)", line)
                 if sw_m:
                     _add_edge(cfgs[current_func], current_block, sw_m.group(1))
-                # Additional switch targets
+                # Additional switch targets on the same line
                 for tgt in re.findall(r"label\s+%([\w\$\d]+)", line[sw_m.end():]) if sw_m else []:
                     _add_edge(cfgs[current_func], current_block, tgt)
 
